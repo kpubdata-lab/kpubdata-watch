@@ -1,5 +1,6 @@
 """Watch must enforce coverage exactly once and still check clean installs."""
 
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -12,14 +13,15 @@ def test_coverage_is_part_of_the_required_test_matrix() -> None:
     assert set(jobs["gate"]["needs"]) == set(jobs) - {"gate"}
     assert "coverage" not in jobs
     assert "test" in jobs["gate"]["needs"] and "base-install" in jobs["gate"]["needs"]
-    runs = {
-        step.get("if"): step["run"]
+    # Keep multiplicity: two steps with the same condition still run twice.
+    runs = Counter(
+        (step.get("if"), step["run"])
         for step in jobs["test"]["steps"]
         if "pytest" in step.get("run", "")
-    }
+    )
     assert runs == {
-        "matrix.python-version == '3.12'": "uv run pytest -ra --cov --cov-report=term-missing",
-        "matrix.python-version != '3.12'": "uv run pytest -ra",
+        ("matrix.python-version == '3.12'", "uv run pytest -ra --cov --cov-report=term-missing"): 1,
+        ("matrix.python-version != '3.12'", "uv run pytest -ra"): 1,
     }
 
 
