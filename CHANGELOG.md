@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Routine pull requests run the test suite once on Python 3.12 with the existing coverage floor. Main pushes and release PRs also test and install on Python 3.13 (#158).
 - The Security workflow no longer runs on a weekly cron schedule (#146). Dependency audit and CodeQL still run for pull requests, pushes to `main`, and manual dispatch; the other CI checks are unchanged.
 - `brand-v2.css` is copied again from KPubData Studio at `fe8f808` (kpubdata-studio#676): Studio added `--assistant-accent`, `--assistant-accent-text`, `--assistant-accent-subtle` and `--assistant-accent-border` to its light, dark and OS-dark blocks, and the drift gate requires every Studio token here with the same value. Watch has no Assistant surface and uses none of them; no existing value changed. The pinned Studio commit in `docs/VISUAL_IDENTITY.md`, `docs/UI.md` and the token table follow.
 - The Overview leads with what is wrong now (#84): after the Health summary come Active Issues (Critical before Degraded, each with its check, summary, first-detected time and duration, linked to the dataset), then Recent Changes in a neutral style, then the datasets with issues first. Each panel has an empty state. Once the dataset catalog exists the Overview previews six datasets with a `View all datasets` link; until then it keeps the full list.
