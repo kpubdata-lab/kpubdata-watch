@@ -107,8 +107,10 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix:
-        python-version: ["3.12", "3.13"]
+      matrix: &watch-python
+        python-version: >-
+          ${{ fromJSON((github.event_name == 'push' ||
+          startsWith(github.head_ref, 'release/')) && '["3.12","3.13"]' || '["3.12"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -127,29 +129,12 @@ jobs:
       # Live tests need real credentials and never run in PR CI (docs/TESTING.md);
       # pyproject's addopts deselects them.
       - name: Run tests
+        if: matrix.python-version != '3.12'
         run: uv run pytest -ra
 
-  coverage:
-    # One job measures coverage; the floor lives in pyproject's [tool.coverage.report].
-    name: Coverage Gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: uv sync --frozen --extra dev
-
+      # Enforce the existing pyproject floor on every PR without rerunning pytest.
       - name: Run tests with coverage
+        if: matrix.python-version == '3.12'
         run: uv run pytest -ra --cov --cov-report=term-missing
 
   build:
@@ -190,8 +175,7 @@ jobs:
     needs: [quality]
     strategy:
       fail-fast: false
-      matrix:
-        python-version: ["3.12", "3.13"]
+      matrix: *watch-python
     steps:
       - uses: actions/checkout@v7
 
@@ -326,7 +310,7 @@ jobs:
   gate:
     name: CI gate
     runs-on: ubuntu-latest
-    needs: [quality, test, coverage, build, base-install, docs, secret-scan, surface]
+    needs: [quality, test, build, base-install, docs, secret-scan, surface]
     # `always()` so a failed job still reaches this step; a skipped required check is
     # the same absence this job exists to remove.
     if: always()

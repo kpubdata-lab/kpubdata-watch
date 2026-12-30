@@ -156,15 +156,16 @@ Live API 결과 자체 때문에 PR CI가 불안정해지지 않게 한다.
 
 ## 이 저장소의 CI 게이트 (현재)
 
-`CI gate` 하나가 필수 체크이며 다음 잡을 모두 통과해야 한다 (`.github/workflows/ci.yml`).
+일반 PR에서는 Python 3.12로 테스트와 기본 설치를 확인한다. `main` 푸시와 `release/` 브랜치의 PR에서는 Python 3.13도 확인한다.
+`CI gate`는 아래 작업이 모두 통과해야 성공한다 (`.github/workflows/ci.yml`).
 
 | 잡 | 내용 |
 |---|---|
 | Lint & Type Check | ruff check · ruff format --check · 한국어 주석 게이트 · mypy strict · README parity · independence (Builder/Studio 의존 금지) · replay corpus 형식 (`scripts/check_replay_cases.py`) |
-| Test | pytest, Python 3.12 · 3.13 (`live` 마커 제외). `tests/unit/scripts/test_check_brand_tokens.py` 가 Brand v2 토큰 게이트(`scripts/check_brand_tokens.py`, [시각 정체성](VISUAL_IDENTITY.md) §8)를 이 저장소에 대해 실행한다 |
-| Coverage Gate | `fail_under = 90` (`pyproject.toml`) |
+| Test | pytest (`live` 마커 제외). 3.12 실행에서 커버리지 기준 `fail_under = 90`을 적용한다. `tests/unit/scripts/test_check_brand_tokens.py` 가 Brand v2 토큰 게이트(`scripts/check_brand_tokens.py`, [시각 정체성](VISUAL_IDENTITY.md) §8)를 이 저장소에 대해 실행한다 |
 | Build Package · Base install | sdist/wheel 빌드, extras 없이 설치 후 import·CLI |
 | Docs Build | `mkdocs build --strict` |
-| Secret scan | gitleaks 전체 이력 |
+| Secret scan | gitleaks로 실행 대상 커밋 검사 |
+| Product surface | Playwright로 데모 화면 검증 |
 
 Security 워크플로(pip-audit · CodeQL)는 시리즈와 같이 병합을 막지 않는다. PRD 의 "migration check" 는 Alembic 이 들어오는 #4 에서 추가한다.
